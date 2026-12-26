@@ -15,9 +15,13 @@
 1. 環境変数 `WALLPAPER_DASHBOARD_HOME`（相対パスなら、いまのフォルダーから絶対パスにする）
 2. いまのフォルダー（`dashboard.ini` があるとき）
 3. プログラムのフォルダー（`dashboard.ini` があるとき）
-4. `%LOCALAPPDATA%\WallpaperDashboard`
+4. `%LOCALAPPDATA%\WallpaperDashboard`（`dashboard.ini` があるとき）
+5. プログラムのフォルダー（`layouts/calendar-dashboard.xml` があるとき。展開したリリース版のフォルダー）
+6. `%LOCALAPPDATA%\WallpaperDashboard`
 
-同梱のフォント（`fonts/`）とレイアウト（`layouts/`）は、データフォルダーになければプログラムの隣から読む。以下の「既定パス」はデータフォルダーからの相対パス。`--config` などで渡したパスは、いまのフォルダーから見た相対パスとして扱う。失敗したときは、選んだデータフォルダーと理由を表示する。移行手順は [ISSUE-007](https://github.com/3211133/wallpaper-dashboard/issues/16) を参照。
+リリース版は展開したフォルダーに `layouts/calendar-dashboard.xml` が入っているので、そこで `init` すれば設定・データ・ログもそのフォルダーにできる（5）。0.3.0以前で `%LOCALAPPDATA%\WallpaperDashboard` に作った設定は、そこに `dashboard.ini` がある限り使い続ける（4）。新しい版のフォルダーへ移す手順は、リポジトリの `docs/user-guide.md` の「新しい版に更新する」にある。
+
+同梱のフォント（`fonts/`）とレイアウト（`layouts/`）は、データフォルダーになければプログラムの隣から読む。以下の「既定パス」はデータフォルダーからの相対パス。`--config` などで渡したパスは、いまのフォルダーから見た相対パスとして扱う。失敗したときは、選んだデータフォルダーと理由を表示する。経緯は [ISSUE-007](https://github.com/3211133/wallpaper-dashboard/issues/16) と [TASK-027](https://github.com/3211133/wallpaper-dashboard/issues/51)。
 
 ### `show-paths`
 

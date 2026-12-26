@@ -58,6 +58,15 @@ cargo run --release --offline -- render --layout layouts/calendar-dashboard.xml 
 </wallpaper>
 ```
 
+週を日で分ける例（`week-start="monday"` のとき）。平日5日に幅10、土日2日に幅2を与えるので、平日1日あたりの幅は土日の約2倍になる。
+
+```xml
+<row weight="2" gap="0.50%">
+  <week offset="0" day-offset="0" day-count="5" weight="10" date-size="2.00%" detail-size="1.00%" max-events="12" />
+  <week offset="0" day-offset="5" day-count="2" weight="2" date-size="1.50%" detail-size="1.00%" />
+</row>
+```
+
 この例では上から順に、上段（電池と時計）・今週・来週と再来週・ニュースの高さが 1:2:1:2 になる。
 
 ### 配置のルール
@@ -77,11 +86,11 @@ cargo run --release --offline -- render --layout layouts/calendar-dashboard.xml 
 | `system` | `weight`、`font-size`、`warning-at`（既定75）、`critical-at`（既定90）、`items`（出す項目と順番。`cpu` `memory` `disks` `uptime` を空白区切り。既定は4つ全部）、`drives`（出すドライブ文字。例 `"C D"`。既定は固定ドライブ全部）、`cpu-label`（既定「CPU」）、`memory-label`（既定「メモリ」）、`disk-label`（`{drive}` がドライブ文字。既定「{drive}: 空き」）、`uptime-label`（既定「起動から」） | このPCのCPU使用率、メモリ使用率、内蔵ドライブ（C:、D:…）ごとの空き容量、起動からの時間を、ドット数字の値・ゲージ・小さな見出しの3段で左端から並べる。値は5分おきに測り直し（CPUは0.25秒かけて測る）、その間は `data/sensors-cache.txt` に残した前回の値を使う。起動からの時間だけは毎分進める。使用率が `warning-at`% 以上で `warning` 色、`critical-at`% 以上で `critical` 色 |
 | `battery` | `weight`、`font-size`、`warning-at`（既定50）、`critical-at`（既定20） | 接続中Bluetooth機器を種類の絵（キーボード、マウス、ヘッドホン、ゲームパッド、その他）と残量で示し、領域の右端から左へ並べる。時計の左に置く想定。残量が `warning-at`% 以下で `warning` 色、`critical-at`% 以下で `critical` 色。機器がなければ何も描かない。種類の決め方は [bluetooth-battery.md](bluetooth-battery) |
 | `clock` | `weight`、`style`（`thin` または `pixel`、既定 `pixel`）、`date-size`、`time-size`、`date-format`（`{yyyy}` `{yy}` `{M}` `{MM}` `{d}` `{dd}` `{ddd}`＝曜日。既定は `pixel` が `{yyyy}/{MM}/{dd}`、`thin` が `{M}月{d}日`）、`time-format`（`{H}` `{HH}`＝24時間、`{h}` `{hh}`＝12時間、`{mm}`、`{ampm}`＝AM/PM。既定 `{HH}:{mm}`） | 日付と時刻を右寄せで表示する。`thin` は細いなめらかな書体（Segoe UI Light）、`pixel` は5×7ドットの数字。`pixel` で描けるのは数字と `: / . - A P M` と空白だけで、ほかの文字を含む書式はエラーにする |
-| `week` | `weight`、`offset`（0=今週, 1=来週, 2=再来週）、`date-size`、`detail-size`、`max-events`、`weather`（`show` / `hide`。既定は今週・来週 `show`、再来週 `hide`）、`weather-size`（天気の気温とアイコンの大きさの元になる文字サイズ。既定は `detail-size` と同じ）、`more-text`（入りきらない予定の数の行。`{n}` が件数。既定「ほか{n}件」） | `week-start` で始まる1週間7日分。週の見出しは付けない。四角い枠のマスの左上に時計と同じドット数字で大きく日を書き、行の先頭と1日だけ前に小さく「12/」を付ける（曜日は書かず、日曜・祝日の赤と土曜の青で示す）。その下に祝日名と予定、右下に天気（最高/最低気温とアイコン、今週と来週のみ）を置く。予定がない日は何も書かない。今日はaccent色の枠で囲み、中を薄くaccent色にする。来週以降のマスは枠を暗くする。日曜・祝日と土曜の日付は `holiday` / `saturday` 色、過ぎた日は薄くする。`max-events` の既定は今週2件、それ以外1件。マスに入りきらないときは最後の1行を「ほか○件」にする |
+| `week` | `weight`、`offset`（0=今週, 1=来週, 2=再来週）、`day-offset`（週の何日目から出すか。0〜6、既定0）、`day-count`（何日分出すか。1〜7、既定は週末まで。`day-offset` との合計は7以下）、`date-size`、`detail-size`、`max-events`、`weather`（`show` / `hide`。既定は今週・来週 `show`、再来週 `hide`）、`weather-size`（天気の気温とアイコンの大きさの元になる文字サイズ。既定は `detail-size` と同じ）、`more-text`（入りきらない予定の数の行。`{n}` が件数。既定「ほか{n}件」） | `week-start` で始まる1週間のうち、`day-offset` から `day-count` 日分（既定は7日分）。1つの週を複数の `<week>` に分ければ、日ごとに幅を変えたり1日ずつ別の場所に置いたりできる。週の見出しは付けない。四角い枠のマスの左上に時計と同じドット数字で大きく日を書き、行の先頭と1日だけ前に小さく「12/」を付ける（曜日は書かず、日曜・祝日の赤と土曜の青で示す）。その下に祝日名と予定、右下に天気（最高/最低気温とアイコン、今週と来週のみ）を置く。予定がない日は何も書かない。今日はaccent色の枠で囲み、中を薄くaccent色にする。来週以降のマスは枠を暗くする。日曜・祝日と土曜の日付は `holiday` / `saturday` 色、過ぎた日は薄くする。`max-events` の既定は今週2件、それ以外1件。マスに入りきらないときは最後の1行を「ほか○件」にする |
 | `news` | `weight`、`title`、`font-size`、`max-items`（1〜20）、`columns`（1〜4、既定1）、`empty-text`（見出しが無いとき。既定「ニュースなし」）、`stale-text`（データが古いとき見出しに足す文字。既定「データが古い」、空なら足さない） | JSON v2の見出しと天気の出典。見出しは上から下へ詰め、列が埋まったら右の列へ進む。領域に入りきらない分は描かない |
 | `sky` | `weight`、`title`、`font-size`、`rain-highlight-at`（既定50）、`rain-label`（既定「降水確率」）、`sunrise-label`（既定「日の出」）、`sunset-label`（既定「日の入り」）、`moon-names`（月齢の呼び名9つをカンマ区切りで新月から順に。既定「新月,三日月,上弦の月,十三夜,満月,十六夜,寝待月,下弦の月,有明月」） | 今日の降水確率（`rain-highlight-at`% 以上は土曜の青）、日の出、日の入り、月（満ち欠けの絵、呼び名、正午の月齢）を4行で示す。降水確率と日の出入りはJSON v2の当日の `sky`、月はその場で計算する（Meeusの新月計算、誤差1時間程度）。データがなければ `--` を出す |
 
-値の範囲：`weight` は1〜1000の整数（既定1）、`gap`・`padding`・`inner-padding` は0〜20%（既定0%）、文字サイズは0.25〜10%、`max-events` は0〜5。`system` のしきい値は1〜100で `warning-at` ≦ `critical-at`、`battery` は0〜100で `critical-at` ≦ `warning-at`、`rain-highlight-at` は0〜101（101で色を変えない）。`font` は1〜31文字。画面に出す文字（`*-label`、`*-text`、月の呼び名）は0〜40文字で、空にするとその文字を出さない。`{…}` に書ける名前は属性ごとに決まっていて、それ以外はエラーにする。
+値の範囲：`weight` は1〜1000の整数（既定1）、`gap`・`padding`・`inner-padding` は0〜20%（既定0%）、文字サイズは0.25〜10%、`max-events` は0〜32。`system` のしきい値は1〜100で `warning-at` ≦ `critical-at`、`battery` は0〜100で `critical-at` ≦ `warning-at`、`rain-highlight-at` は0〜101（101で色を変えない）。`font` は1〜31文字。画面に出す文字（`*-label`、`*-text`、月の呼び名）は0〜40文字で、空にするとその文字を出さない。`{…}` に書ける名前は属性ごとに決まっていて、それ以外はエラーにする。
 
 同じ部品を複数置いてもよく、置かない部品は描画しない。
 
